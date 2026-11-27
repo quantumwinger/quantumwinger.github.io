@@ -8,7 +8,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=9">
     <link rel="icon" href="logo.png" type="image/png">
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RTHQSYBFK3"></script>
@@ -45,8 +45,17 @@
         <section class="group-section slide-up">
             <div class="section-container">
                 <h1 class="page-title">The Group</h1>
-                <div class="group-banner clear-filter">
-                    <img src="group_images/group.png" alt="The Dasgupta Research Group" class="group-banner-img">
+                <!-- Group photo album: to add a photo, copy an album-slide figure (newest first) -->
+                <div class="group-album clear-filter" aria-roledescription="carousel" aria-label="Group photo album">
+                    <div class="album-track">
+                        <figure class="album-slide">
+                            <img src="group_images/group_2026_fall.jpg" alt="The Dasgupta Research Group, Fall 2026">
+                            <figcaption>Fall 2026</figcaption>
+                        </figure>
+                    </div>
+                    <button class="album-btn album-prev" type="button" aria-label="Previous photo">&#8249;</button>
+                    <button class="album-btn album-next" type="button" aria-label="Next photo">&#8250;</button>
+                    <div class="album-dots"></div>
                 </div>
 
                 <div class="members-grid">
@@ -74,6 +83,19 @@
                             <div class="member-details">
                                 <span>📍 CBC 211</span>
                                 <a href="mailto:dilshank@ksu.edu">📩 dilshank@ksu.edu</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="member-card">
+                        <img src="group_images/Emiliano.jpg" alt="Emiliano Villalobos"
+                            class="member-photo light-mode-photo">
+                        <div class="member-info">
+                            <h3>Emiliano Villalobos</h3>
+                            <p class="member-role">Graduate Student</p>
+                            <div class="member-details">
+                                <span>📍 CBC 211</span>
+                                <a href="mailto:emivilla@ksu.edu">📩 emivilla@ksu.edu</a>
                             </div>
                         </div>
                     </div>
@@ -145,7 +167,7 @@
             <p class="copyright">&copy; 2026 Dasgupta Research Group. All Rights Reserved.</p>
         </div>
     </footer>
-    <script src="app.js"></script>
+    <script src="app.js?v=2"></script>
 </body>
 
 </html>
