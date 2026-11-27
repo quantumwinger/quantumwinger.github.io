@@ -30,6 +30,43 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // --- Group Photo Album ---
+    const album = document.querySelector('.group-album');
+    if (album) {
+        const slides = album.querySelectorAll('.album-slide');
+        const dotsWrap = album.querySelector('.album-dots');
+        let current = 0;
+        let timer = null;
+
+        const show = (i) => {
+            current = (i + slides.length) % slides.length;
+            slides.forEach((s, k) => s.classList.toggle('active', k === current));
+            dotsWrap.querySelectorAll('button').forEach((d, k) => d.classList.toggle('active', k === current));
+        };
+
+        slides.forEach((_, k) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.setAttribute('aria-label', `Show photo ${k + 1}`);
+            dot.addEventListener('click', () => show(k));
+            dotsWrap.appendChild(dot);
+        });
+
+        if (slides.length < 2) {
+            album.classList.add('single');
+        } else {
+            const start = () => { timer = setInterval(() => show(current + 1), 6000); };
+            const stop = () => clearInterval(timer);
+            album.querySelector('.album-prev').addEventListener('click', () => show(current - 1));
+            album.querySelector('.album-next').addEventListener('click', () => show(current + 1));
+            album.addEventListener('mouseenter', stop);
+            album.addEventListener('mouseleave', start);
+            start();
+        }
+        show(0);
+        album.classList.add('album-ready');
+    }
+
     // --- Publications Abstract Click Toggle ---
     const pubItems = document.querySelectorAll('.pub-item');
     pubItems.forEach(item => {

@@ -522,7 +522,8 @@ p {
     transition: opacity 0.6s ease, visibility 0.6s ease;
 }
 
-.album-slide.active {
+.album-slide.active,
+.group-album:not(.album-ready) .album-slide:first-child { /* first photo shows even before/without app.js */
     opacity: 1;
     visibility: visible;
 }
