@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hydrogen Atom — Wavefunctions and Orbitals</title>
+  <meta name="description"
+    content="Interactive hydrogen atom explorer: radial wavefunctions, probability densities, orbital cross-sections, and energy levels.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d2e;
+      --card-border: #2a2d42;
+      --accent-blue: #3b82f6;
+      --accent-red: #ef4444;
+      --accent-purple: #8b5cf6;
+      --accent-teal: #14b8a6;
+      --accent-amber: #f59e0b;
+      --accent-green: #34d399;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .katex { text-transform: none; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background:
+        radial-gradient(ellipse at 25% 20%, rgba(59, 130, 246, 0.07) 0%, transparent 50%),
+        radial-gradient(ellipse at 75% 80%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
+      animation: drift 22s ease-in-out infinite alternate;
+      z-index: -1;
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(-3%, 2%) rotate(3deg); }
+    }
+
+    header { text-align: center; padding: 2.4rem 1rem 0.8rem; }
+
+    header h1 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa, #34d399);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    header p { color: var(--text-muted); margin-top: 0.4rem; font-size: 0.95rem; }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 1rem 3rem; }
+
+    /* Stats card */
+    .energy-card {
+      background: linear-gradient(135deg, var(--card), #1e2235);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1rem 1.5rem;
+      margin: 1.1rem auto;
+      max-width: 1000px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.8rem;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat { text-align: center; min-width: 70px; }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-bottom: 0.2rem;
+    }
+
+    .stat-value { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* Controls */
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.9rem;
+      margin: 1.2rem 0;
+    }
+
+    .slider-group {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 0.9rem 1.3rem;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      font-size: 0.88rem;
+    }
+
+    .slider-val {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--accent-blue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #2a2d42;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px; height: 19px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+    }
+
+    input[type=range]::-moz-range-thumb {
+      width: 19px; height: 19px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      border: none;
+    }
+
+    .seg {
+      display: flex;
+      background: #12141f;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.45rem 0.5rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .seg button.active {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      color: #fff;
+    }
+
+    .play-row { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
+
+    .btn {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.5rem 1.2rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      font-family: inherit;
+    }
+
+    .btn:hover { opacity: 0.85; transform: scale(1.03); }
+    .btn.ghost { background: #232742; border: 1px solid var(--card-border); }
+
+    .speed-label { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Plots */
+    .plots {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.1rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 860px) { .plots { grid-template-columns: 1fr; } }
+
+    .plot-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plot-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+
+    .plot-card.c-blue::after   { background: linear-gradient(90deg, transparent, var(--accent-blue), transparent); }
+    .plot-card.c-purple::after { background: linear-gradient(90deg, transparent, var(--accent-purple), transparent); }
+    .plot-card.c-teal::after   { background: linear-gradient(90deg, transparent, var(--accent-teal), transparent); }
+    .plot-card.c-amber::after  { background: linear-gradient(90deg, transparent, var(--accent-amber), transparent); }
+
+    .plot-card h3 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    canvas { width: 100%; display: block; border-radius: 8px; }
+    #canvas-orbital { height: 440px; }
+    #canvas-radial  { height: 440px; }
+    #canvas-wf      { height: 300px; }
+    #canvas-levels  { height: 300px; cursor: pointer; }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      flex-wrap: wrap;
+      min-height: 1.4rem;
+    }
+
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; vertical-align: middle; }
+
+    .hint { font-size: 0.72rem; color: var(--text-dim); text-align: center; margin-top: 0.3rem; }
+
+    /* Info */
+    .info-section {
+      margin-top: 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1.4rem 1.9rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .info-section h2 { font-size: 1.05rem; font-weight: 600; color: var(--accent-purple); margin-bottom: 0.9rem; }
+
+    .info-section p, .info-section li { color: var(--text-muted); line-height: 1.75; font-size: 0.91rem; }
+    .info-section ul { margin-left: 1.2rem; margin-top: 0.4rem; }
+    .info-section li { margin-bottom: 0.3rem; }
+
+    .formula-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0.8rem; }
+
+    .formula-box {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      border-radius: 10px;
+      padding: 0.8rem 1.2rem;
+      text-align: center;
+      font-size: 0.98rem;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    footer { text-align: center; padding: 2rem 1rem; color: var(--text-dim); font-size: 0.78rem; }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>⚛️ Hydrogen Atom — Wavefunctions and Orbitals</h1>
+    <p>Explore $\psi_{n\ell m}(r,\theta,\phi) = R_{n\ell}(r)\,Y_\ell^m(\theta,\phi)$ and the probability density $|\psi|^2$</p>
+    <p style="margin-top:0.3rem; font-size:0.85rem; color:#64748b;">Developed by <strong style="color:#a78bfa;">Saswata Dasgupta</strong></p>
+  </header>
+
+  <div class="container">
+
+    <!-- Stats -->
+    <div class="energy-card">
+      <div class="stat">
+        <div class="stat-label">$n$</div>
+        <div class="stat-value" id="stat-n" style="color:var(--accent-blue);">1</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">$\ell$</div>
+        <div class="stat-value" id="stat-l" style="color:var(--accent-purple);">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">$m_\ell$</div>
+        <div class="stat-value" id="stat-m" style="color:var(--accent-teal);">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">$E_n$ (eV)</div>
+        <div class="stat-value" id="stat-E" style="color:var(--accent-red);">−13.6</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">$r_\text{mp}$ ($a_0$)</div>
+        <div class="stat-value" id="stat-rmp" style="color:var(--accent-green);">1.0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">$\langle r \rangle$ ($a_0$)</div>
+        <div class="stat-value" id="stat-ravg" style="color:var(--accent-amber);">1.5</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Orbital</div>
+        <div class="stat-value" id="stat-name" style="color:#f472b6; font-size:1rem;">1s</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <div class="slider-group">
+        <label>Principal quantum number $n$ <span class="slider-val" id="lbl-n">1</span></label>
+        <input type="range" id="slider-n" min="1" max="5" value="1" step="1">
+      </div>
+      <div class="slider-group">
+        <label>Angular momentum $\ell$ <span class="slider-val" id="lbl-l">0</span></label>
+        <input type="range" id="slider-l" min="0" max="0" value="0" step="1">
+      </div>
+      <div class="slider-group">
+        <label>Magnetic number $m_\ell$ <span class="slider-val" id="lbl-m">0</span></label>
+        <input type="range" id="slider-m" min="0" max="0" value="0" step="1">
+      </div>
+      <div class="slider-group">
+        <label>View <span class="slider-val" id="lbl-view" style="font-size:0.85rem;">xz-plane</span></label>
+        <div class="seg" id="seg-view">
+          <button data-view="xz" class="active">xz-plane</button>
+          <button data-view="xy">xy-plane</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 1: orbital + radial -->
+    <div class="plots">
+      <div class="plot-card c-blue">
+        <h3 id="title-orbital">Orbital cross-section: $|\psi_{n\ell m}|^2$ in the xz-plane</h3>
+        <canvas id="canvas-orbital"></canvas>
+        <div class="legend-row">
+          <span style="font-size:0.72rem;">dark → bright = low → high probability density</span>
+        </div>
+        <div class="hint">Color scale: black (zero) → blue → white (peak)</div>
+      </div>
+      <div class="plot-card c-purple">
+        <h3>Radial probability: $P(r) = r^2 |R_{n\ell}|^2$</h3>
+        <canvas id="canvas-radial"></canvas>
+        <div class="legend-row">
+          <span><span class="legend-dot" style="background:var(--accent-blue);"></span> P(r)</span>
+          <span style="border-left:2px dashed var(--accent-green); padding-left:0.5rem;">r<sub>mp</sub></span>
+          <span style="border-left:2px dashed var(--accent-amber); padding-left:0.5rem;">⟨r⟩</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: wavefunction + energy levels -->
+    <div class="plots" style="margin-top:1.1rem;">
+      <div class="plot-card c-teal">
+        <h3>Radial wavefunction $R_{n\ell}(r)$</h3>
+        <canvas id="canvas-wf"></canvas>
+        <div class="legend-row">
+          <span><span class="legend-dot" style="background:var(--accent-teal);"></span> R<sub>nℓ</sub>(r)</span>
+          <span>Radial nodes: <span id="stat-rnodes" style="color:var(--accent-amber);">0</span></span>
+        </div>
+      </div>
+      <div class="plot-card c-amber">
+        <h3>Energy levels (click to select)</h3>
+        <canvas id="canvas-levels"></canvas>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="info-section">
+      <h2>📖 Key Equations</h2>
+      <div class="formula-grid">
+        <div class="formula-box">$$\psi_{n\ell m}(r,\theta,\phi) = R_{n\ell}(r)\,Y_\ell^{m_\ell}(\theta,\phi)$$</div>
+        <div class="formula-box">$$E_n = -\frac{13.6\text{ eV}}{n^2},\quad n = 1,2,3,\dots$$</div>
+        <div class="formula-box">$$R_{n\ell}(r) = N_{n\ell}\,\rho^\ell\,L_{n-\ell-1}^{2\ell+1}(\rho)\,e^{-\rho/2},\quad \rho = \frac{2r}{na_0}$$</div>
+        <div class="formula-box">$$P(r)\,dr = r^2|R_{n\ell}(r)|^2\,dr \quad\text{(radial prob. density)}$$</div>
+        <div class="formula-box">$$\langle r\rangle = \frac{a_0}{2}\bigl[3n^2 - \ell(\ell+1)\bigr]$$</div>
+        <div class="formula-box">$$\ell = 0,1,\dots,n{-}1;\quad m_\ell = -\ell,\dots,\ell;\quad \text{degeneracy} = n^2$$</div>
+      </div>
+
+      <h2 style="margin-top:1.3rem;">🔍 Things to Explore</h2>
+      <ul>
+        <li><strong>How does the orbital size change with $n$?</strong> Compare $n=1$ and $n=3$ for $\ell=0$. The most probable radius $r_\text{mp}$ grows — where does it fall relative to $n^2 a_0$?</li>
+        <li><strong>What do the radial nodes mean?</strong> Count the nodes in $R_{n\ell}(r)$ for different $n$ and $\ell$. The number of radial nodes is $n - \ell - 1$. What happens to the shape when you increase $n$ while keeping $\ell$ fixed?</li>
+        <li><strong>Why does $\ell$ control the shape of the orbital?</strong> Try $n=2, \ell=0$ (2s) versus $n=2, \ell=1$ (2p). The energies are the same — but do they look the same? What's different?</li>
+        <li><strong>Where is the electron most likely to be?</strong> The peak of $P(r)$ gives $r_\text{mp}$. Compare this to $\langle r\rangle$. Are they always the same? Why might they differ?</li>
+        <li><strong>What does $m_\ell$ do to the cross-section?</strong> For $n=3, \ell=2$, compare $m=0$ versus $m=\pm 1$ versus $m=\pm 2$. The energy is degenerate — but the shape changes drastically. Why?</li>
+        <li><strong>What is special about $s$-orbitals ($\ell=0$)?</strong> Look at the cross-section for any $ns$ state. Is there a region near the nucleus where the electron can never be found? Why can $s$-electrons reach the nucleus?</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>Hydrogen Atom · CHM 854 · Saswata Dasgupta</footer>
+
+  <script>
+    // ─────────────────────────────────────────────
+    // Physical constants (atomic units: a0=1)
+    // ─────────────────────────────────────────────
+    const EH_EV = 13.6057;  // Hartree energy in eV (E1s = -13.6 eV)
+
+    // ─────────────────────────────────────────────
+    // Laguerre polynomials L_{n-l-1}^{2l+1}(x)
+    // Associated Laguerre: L_p^q(x) with p = n-l-1, q = 2l+1
+    // ─────────────────────────────────────────────
+    function assocLaguerre(p, q, x) {
+      if (p === 0) return 1;
+      if (p === 1) return 1 + q - x;
+      let L0 = 1, L1 = 1 + q - x;
+      for (let k = 2; k <= p; k++) {
+        const L2 = ((2 * k + q - 1 - x) * L1 - (k + q - 1) * L0) / k;
+        L0 = L1; L1 = L2;
+      }
+      return L1;
+    }
+
+    // Normalization factor for R_{nl}
+    function normRadial(n, l) {
+      // N = sqrt( (2/(n*a0))^3 * (n-l-1)! / (2n * ((n+l)!)^3 ) )
+      // In atomic units a0=1
+      let factNum = 1, factDen = 1;
+      for (let i = 1; i <= n - l - 1; i++) factNum *= i;
+      for (let i = 1; i <= n + l; i++) factDen *= i;
+      return Math.sqrt(Math.pow(2 / n, 3) * factNum / (2 * n * factDen * factDen * factDen));
+    }
+
+    // Radial wavefunction R_{nl}(r), atomic units (a0=1)
+    function Rnl(n, l, r) {
+      if (r < 0) return 0;
+      const rho = 2 * r / n;
+      const p = n - l - 1;
+      const q = 2 * l + 1;
+      const lag = assocLaguerre(p, q, rho);
+      return normRadial(n, l) * Math.pow(rho, l) * lag * Math.exp(-rho / 2);
+    }
+
+    // ─────────────────────────────────────────────
+    // Associated Legendre P_l^|m|(cos θ) with Condon-Shortley
+    // ─────────────────────────────────────────────
+    function assocLegendre(l, m, x) {
+      m = Math.abs(m);
+      let pmm = 1.0;
+      if (m > 0) {
+        const somx2 = Math.sqrt(Math.max(0, (1 - x) * (1 + x)));
+        let fact = 1.0;
+        for (let i = 1; i <= m; i++) { pmm *= -fact * somx2; fact += 2.0; }
+      }
+      if (l === m) return pmm;
+      let pmmp1 = x * (2 * m + 1) * pmm;
+      if (l === m + 1) return pmmp1;
+      let pll = 0;
+      for (let ll = m + 2; ll <= l; ll++) {
+        pll = ((2 * ll - 1) * x * pmmp1 - (ll + m - 1) * pmm) / (ll - m);
+        pmm = pmmp1; pmmp1 = pll;
+      }
+      return pll;
+    }
+
+    function normLM(l, m) {
+      const am = Math.abs(m);
+      let ratio = 1.0;
+      for (let i = l - am + 1; i <= l + am; i++) ratio *= i;
+      return Math.sqrt((2 * l + 1) / (4 * Math.PI) / ratio);
+    }
+
+    // |Y_lm(theta, phi)|^2 — only magnitude squared needed for prob density
+    function absYlm2(l, m, theta) {
+      const am = Math.abs(m);
+      const a = normLM(l, m) * assocLegendre(l, am, Math.cos(theta));
+      // For complex Y_lm: |Y|^2 = a^2 (phi part gives 1)
+      // For m=0: Y real, same result
+      return a * a;
+    }
+
+    // Full probability density |psi|^2 at (r, theta, phi) integrated over phi:
+    // |psi|^2 (r,theta) integrated over phi = 2pi * r^2 * |R|^2 * |Y|^2
+    // For the cross section plot we evaluate |psi|^2 at a fixed phi (xz-plane: phi=0 or pi)
+    function psi2_xz(n, l, m, x, z) {
+      const r = Math.hypot(x, z);
+      if (r < 1e-10) {
+        if (l !== 0) return 0;
+        const R = Rnl(n, 0, 0);
+        return R * R / (4 * Math.PI);
+      }
+      const theta = Math.acos(Math.max(-1, Math.min(1, z / r)));
+      const phi = x >= 0 ? 0 : Math.PI;
+      const R = Rnl(n, l, r);
+      const am = Math.abs(m);
+      const ylm = normLM(l, m) * assocLegendre(l, am, Math.cos(theta));
+      // For complex Y: |Y_lm(theta,phi)|^2 = (norm * P)^2 regardless of phi for m≠0
+      // because |e^{i m phi}|^2 = 1. So the cross section is the same for all phi cuts.
+      return R * R * ylm * ylm;
+    }
+
+    function psi2_xy(n, l, m, x, y) {
+      const r = Math.hypot(x, y);
+      if (r < 1e-10) return l === 0 ? Rnl(n,0,0)*Rnl(n,0,0)/(4*Math.PI) : 0;
+      const theta = Math.PI / 2;  // equatorial plane
+      const phi = Math.atan2(y, x);
+      const R = Rnl(n, l, r);
+      const am = Math.abs(m);
+      const ylm = normLM(l, m) * assocLegendre(l, am, Math.cos(theta));
+      return R * R * ylm * ylm;
+    }
+
+    // ─────────────────────────────────────────────
+    // Orbital names
+    // ─────────────────────────────────────────────
+    const shellNames = ['s', 'p', 'd', 'f', 'g'];
+    function orbitalName(n, l, m) {
+      let base = `${n}${shellNames[l] || '?'}`;
+      if (l > 0) base += (m >= 0 ? `(m=+${m})` : `(m=${m})`).replace('=+0','=0').replace('=+','=+');
+      return base;
+    }
+
+    // ─────────────────────────────────────────────
+    // State
+    // ─────────────────────────────────────────────
+    const state = { n: 1, l: 0, m: 0, view: 'xz' };
+
+    // ─────────────────────────────────────────────
+    // Canvas helpers
+    // ─────────────────────────────────────────────
+    const els = {};
+    ['canvas-orbital', 'canvas-radial', 'canvas-wf', 'canvas-levels'].forEach(id => {
+      const c = document.getElementById(id);
+      els[id] = { c, ctx: c.getContext('2d'), w: 0, h: 0 };
+    });
+
+    function fitCanvas(o) {
+      const dpr = window.devicePixelRatio || 1;
+      const r = o.c.getBoundingClientRect();
+      o.w = r.width; o.h = r.height;
+      o.c.width = Math.round(r.width * dpr);
+      o.c.height = Math.round(r.height * dpr);
+      o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function fitAll() { Object.values(els).forEach(fitCanvas); }
+
+    // Map value [0,1] to blue-white color
+    function densityColor(v) {
+      // 0 → black, 0.5 → blue, 1 → white
+      const v2 = Math.pow(Math.max(0, Math.min(1, v)), 0.45);
+      if (v2 < 0.5) {
+        const t = v2 / 0.5;
+        return [Math.round(59 * t), Math.round(130 * t), Math.round(246 * t)];
+      } else {
+        const t = (v2 - 0.5) / 0.5;
+        return [Math.round(59 + (255 - 59) * t), Math.round(130 + (255 - 130) * t), 255];
+      }
+    }
+
+    // ─────────────────────────────────────────────
+    // Orbital cross-section (heatmap)
+    // ─────────────────────────────────────────────
+    const GRID = 220;
+    let orbOff = null, orbImg = null;
+
+    function buildOrbitalMap() {
+      if (!orbOff) {
+        orbOff = document.createElement('canvas');
+        orbOff.width = GRID; orbOff.height = GRID;
+      }
+      const ctx = orbOff.getContext('2d');
+      orbImg = ctx.createImageData(GRID, GRID);
+
+      const { n, l, m, view } = state;
+      const rMax = Math.max(5, n * n * 3.5 + 2);
+
+      // First pass: find max
+      let maxVal = 0;
+      const vals = new Float32Array(GRID * GRID);
+      for (let iy = 0; iy < GRID; iy++) {
+        const fy = (0.5 - (iy + 0.5) / GRID) * 2 * rMax;
+        for (let ix = 0; ix < GRID; ix++) {
+          const fx = ((ix + 0.5) / GRID - 0.5) * 2 * rMax;
+          const v = view === 'xz' ? psi2_xz(n, l, m, fx, fy) : psi2_xy(n, l, m, fx, fy);
+          vals[iy * GRID + ix] = v;
+          if (v > maxVal) maxVal = v;
+        }
+      }
+      if (maxVal === 0) maxVal = 1;
+
+      const d = orbImg.data;
+      for (let p = 0; p < GRID * GRID; p++) {
+        const rgb = densityColor(vals[p] / maxVal);
+        d[4 * p] = rgb[0]; d[4 * p + 1] = rgb[1]; d[4 * p + 2] = rgb[2]; d[4 * p + 3] = 255;
+      }
+      ctx.putImageData(orbImg, 0, 0);
+    }
+
+    function drawOrbital() {
+      const o = els['canvas-orbital'];
+      const ctx = o.ctx;
+      ctx.clearRect(0, 0, o.w, o.h);
+
+      const pad = 32;
+      const W = o.w - 2 * pad, H = o.h - 2 * pad;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(orbOff, pad, pad, W, H);
+
+      // Axes
+      const cx = pad + W / 2, cy = pad + H / 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, pad); ctx.lineTo(cx, pad + H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad, cy); ctx.lineTo(pad + W, cy); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const { view, n } = state;
+      const rMax = Math.max(5, n * n * 3.5 + 2);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(view === 'xz' ? 'x →' : 'x →', pad + W - 2, cy + 16);
+      ctx.save(); ctx.translate(cx - 14, pad + 10); ctx.fillText(view === 'xz' ? '↑ z' : '↑ y', 0, 0); ctx.restore();
+
+      // Scale bar
+      const a0px = W / (2 * rMax);
+      const barA0 = n * n;
+      const barPx = barA0 * a0px;
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(pad + 8, pad + H - 10); ctx.lineTo(pad + 8 + barPx, pad + H - 10); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px Inter, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`${barA0} a₀`, pad + 8, pad + H - 14);
+
+      // nucleus dot
+      ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 2 * Math.PI);
+      ctx.fillStyle = '#f472b6'; ctx.fill();
+    }
+
+    // ─────────────────────────────────────────────
+    // Radial probability P(r) = r^2 R^2
+    // ─────────────────────────────────────────────
+    function drawRadial() {
+      const o = els['canvas-radial'];
+      const ctx = o.ctx;
+      ctx.clearRect(0, 0, o.w, o.h);
+
+      const { n, l } = state;
+      const padL = 50, padR = 18, padT = 20, padB = 36;
+      const W = o.w - padL - padR, H = o.h - padT - padB;
+
+      const rMax = Math.max(5, n * n * 5 + 4);
+      const NR = 600;
+      const dr = rMax / NR;
+
+      // Build P(r) curve
+      let pMax = 0;
+      const Pvals = new Float32Array(NR);
+      let rmp = 0;
+      for (let i = 0; i < NR; i++) {
+        const r = (i + 0.5) * dr;
+        const R = Rnl(n, l, r);
+        const P = r * r * R * R;
+        Pvals[i] = P;
+        if (P > pMax) { pMax = P; rmp = r; }
+      }
+      if (pMax === 0) pMax = 1;
+
+      // <r> = a0/2 * (3n^2 - l(l+1))
+      const ravg = 0.5 * (3 * n * n - l * (l + 1));
+
+      // Draw background grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + H - g / 4 * H;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + W, y); ctx.stroke();
+      }
+
+      // P(r) curve
+      ctx.beginPath();
+      for (let i = 0; i < NR; i++) {
+        const x = padL + (i + 0.5) * dr / rMax * W;
+        const y = padT + H - Pvals[i] / pMax * H;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+      ctx.stroke();
+
+      // Fill under curve
+      const x0 = padL, xEnd = padL + W;
+      ctx.beginPath();
+      for (let i = 0; i < NR; i++) {
+        const x = padL + (i + 0.5) * dr / rMax * W;
+        const y = padT + H - Pvals[i] / pMax * H;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.lineTo(xEnd, padT + H); ctx.lineTo(x0, padT + H); ctx.closePath();
+      ctx.fillStyle = 'rgba(59,130,246,0.12)'; ctx.fill();
+
+      // r_mp line (green dashed)
+      const xRmp = padL + rmp / rMax * W;
+      ctx.strokeStyle = 'rgba(52,211,153,0.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(xRmp, padT); ctx.lineTo(xRmp, padT + H); ctx.stroke();
+
+      // <r> line (amber dashed)
+      const xRavg = padL + ravg / rMax * W;
+      ctx.strokeStyle = 'rgba(251,191,36,0.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(xRavg, padT); ctx.lineTo(xRavg, padT + H); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Axes
+      ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, padT + H); ctx.lineTo(padL + W, padT + H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + H); ctx.stroke();
+
+      // x-axis labels
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px Inter, sans-serif'; ctx.textAlign = 'center';
+      const rTicks = 5;
+      for (let t = 0; t <= rTicks; t++) {
+        const r = t / rTicks * rMax;
+        const x = padL + t / rTicks * W;
+        ctx.fillText(r.toFixed(0), x, padT + H + 14);
+      }
+      ctx.fillText('r  (a₀)', padL + W / 2, padT + H + 28);
+
+      // y label
+      ctx.save(); ctx.translate(12, padT + H / 2); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center'; ctx.fillText('P(r)  (arb.)', 0, 0); ctx.restore();
+
+      // Update stats
+      document.getElementById('stat-rmp').textContent = rmp.toFixed(2);
+      document.getElementById('stat-ravg').textContent = ravg.toFixed(2);
+    }
+
+    // ─────────────────────────────────────────────
+    // Radial wavefunction R_{nl}(r)
+    // ─────────────────────────────────────────────
+    function drawWavefunction() {
+      const o = els['canvas-wf'];
+      const ctx = o.ctx;
+      ctx.clearRect(0, 0, o.w, o.h);
+
+      const { n, l } = state;
+      const padL = 50, padR = 18, padT = 20, padB = 36;
+      const W = o.w - padL - padR, H = o.h - padT - padB;
+
+      const rMax = Math.max(5, n * n * 5 + 4);
+      const NR = 600;
+      const dr = rMax / NR;
+
+      let Rmax = 0, Rmin = 0;
+      const Rvals = new Float32Array(NR);
+      for (let i = 0; i < NR; i++) {
+        const r = (i + 0.5) * dr;
+        const R = Rnl(n, l, r);
+        Rvals[i] = R;
+        if (R > Rmax) Rmax = R;
+        if (R < Rmin) Rmin = R;
+      }
+      const absMax = Math.max(Math.abs(Rmax), Math.abs(Rmin));
+      if (absMax === 0) return;
+
+      const yOf = v => padT + H / 2 - v / absMax * H * 0.44;
+      const y0 = yOf(0);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(padL + W, y0); ctx.stroke();
+
+      // R(r) curve
+      ctx.beginPath();
+      for (let i = 0; i < NR; i++) {
+        const x = padL + (i + 0.5) * dr / rMax * W;
+        const y = yOf(Rvals[i]);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#14b8a6'; ctx.lineWidth = 2.2; ctx.setLineDash([]);
+      ctx.stroke();
+
+      // Fill positive / negative
+      ctx.beginPath(); ctx.moveTo(padL, y0);
+      for (let i = 0; i < NR; i++) {
+        const x = padL + (i + 0.5) * dr / rMax * W;
+        ctx.lineTo(x, yOf(Rvals[i]));
+      }
+      ctx.lineTo(padL + W, y0); ctx.closePath();
+      ctx.fillStyle = 'rgba(20,184,166,0.1)'; ctx.fill();
+
+      // Axes
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, padT + H); ctx.lineTo(padL + W, padT + H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + H); ctx.stroke();
+
+      // x labels
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px Inter, sans-serif'; ctx.textAlign = 'center';
+      for (let t = 0; t <= 5; t++) {
+        const r = t / 5 * rMax;
+        ctx.fillText(r.toFixed(0), padL + t / 5 * W, padT + H + 14);
+      }
+      ctx.fillText('r  (a₀)', padL + W / 2, padT + H + 28);
+      ctx.save(); ctx.translate(12, padT + H / 2); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center'; ctx.fillText('R(r)', 0, 0); ctx.restore();
+
+      // Count radial nodes
+      const rnodes = n - l - 1;
+      document.getElementById('stat-rnodes').textContent = rnodes;
+    }
+
+    // ─────────────────────────────────────────────
+    // Energy level diagram
+    // ─────────────────────────────────────────────
+    const NMAX = 5;
+    let levelHits = [];
+
+    function drawLevels() {
+      const o = els['canvas-levels'];
+      const ctx = o.ctx;
+      ctx.clearRect(0, 0, o.w, o.h);
+
+      const padL = 46, padR = 14, padT = 16, padB = 24;
+      const W = o.w - padL - padR, H = o.h - padT - padB;
+      levelHits = [];
+
+      // Energy scale: E_n = -1/n^2 (Hartree units), display eV
+      const E1 = -EH_EV;
+      const yOf = n => {
+        const E = E1 / (n * n);
+        const Emin = E1, Emax = -0.5;
+        return padT + H * (1 - (E - Emin) / (Emax - Emin));
+      };
+
+      // y axis
+      ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL - 8, padT + H + 4); ctx.lineTo(padL - 8, padT - 4); ctx.stroke();
+
+      ctx.font = '10px Inter, sans-serif';
+
+      for (let n = 1; n <= NMAX; n++) {
+        const y = yOf(n);
+        const curN = n === state.n;
+
+        // For each l sublevel
+        const slots = 2 * n * n; // total m values, spread across l
+        const totalWidth = Math.min(W * 0.65, 180);
+        const lStep = totalWidth / (n > 1 ? n - 1 + 0.5 : 1);
+
+        for (let l = 0; l < n; l++) {
+          const lWidth = (2 * l + 1) * 8 + 8;
+          const xCenter = padL + 10 + l * lStep + lStep * 0.4;
+
+          const curL = curN && l === state.l;
+          ctx.strokeStyle = curL ? '#f59e0b' : (curN ? 'rgba(245,158,11,0.5)' : 'rgba(148,163,184,0.4)');
+          ctx.lineWidth = curL ? 3.5 : (curN ? 2 : 1.5);
+          ctx.beginPath();
+          ctx.moveTo(xCenter - lWidth / 2, y);
+          ctx.lineTo(xCenter + lWidth / 2, y);
+          ctx.stroke();
+
+          if (curL) {
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath(); ctx.arc(xCenter, y - 5, 3, 0, 2 * Math.PI); ctx.fill();
+          }
+
+          levelHits.push({ x0: xCenter - lWidth / 2 - 4, x1: xCenter + lWidth / 2 + 4, y0: y - 9, y1: y + 9, n, l });
+        }
+
+        // n label
+        ctx.fillStyle = curN ? '#fbbf24' : '#64748b';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.font = (curN ? 'bold ' : '') + '10px Inter, sans-serif';
+        ctx.fillText(`n=${n}`, padL - 12, y);
+
+        // Energy label on right
+        ctx.fillStyle = '#64748b'; ctx.textAlign = 'left';
+        ctx.fillText(`${(E1 / n / n).toFixed(1)} eV`, padL + W * 0.72, y);
+      }
+
+      // Legend for shell labels
+      ctx.fillStyle = '#64748b'; ctx.font = '9px Inter, sans-serif'; ctx.textAlign = 'center';
+      const lStep2 = Math.min(W * 0.65, 180) / (NMAX > 1 ? NMAX - 1 + 0.5 : 1);
+      for (let l = 0; l < NMAX; l++) {
+        const xCenter = padL + 10 + l * lStep2 + lStep2 * 0.4;
+        ctx.fillText(shellNames[l] || '?', xCenter, padT + H + 14);
+      }
+
+      ctx.save(); ctx.translate(10, padT + H / 2); ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center'; ctx.font = '10px Inter, sans-serif';
+      ctx.fillText('Energy (eV)', 0, 0); ctx.restore();
+    }
+
+    // ─────────────────────────────────────────────
+    // UI update
+    // ─────────────────────────────────────────────
+    function refresh() {
+      const { n, l, m } = state;
+
+      // Update slider limits
+      const sliderL = document.getElementById('slider-l');
+      sliderL.max = n - 1;
+      if (parseInt(sliderL.value) > n - 1) sliderL.value = n - 1;
+
+      const sliderM = document.getElementById('slider-m');
+      sliderM.min = -l; sliderM.max = l;
+      if (Math.abs(parseInt(sliderM.value)) > l) sliderM.value = 0;
+
+      state.l = parseInt(sliderL.value);
+      state.m = parseInt(sliderM.value);
+
+      // Labels
+      document.getElementById('lbl-n').textContent = state.n;
+      document.getElementById('lbl-l').textContent = state.l;
+      document.getElementById('lbl-m').textContent = state.m >= 0 ? `+${state.m}` : `${state.m}`;
+      document.getElementById('lbl-m').textContent = state.m === 0 ? '0' : (state.m > 0 ? `+${state.m}` : `${state.m}`);
+
+      // Stats
+      document.getElementById('stat-n').textContent = state.n;
+      document.getElementById('stat-l').textContent = state.l;
+      document.getElementById('stat-m').textContent = state.m === 0 ? '0' : (state.m > 0 ? `+${state.m}` : `${state.m}`);
+      document.getElementById('stat-E').textContent = `${(-EH_EV / state.n / state.n).toFixed(3)}`;
+      document.getElementById('stat-name').textContent = `${state.n}${shellNames[state.l] || '?'}`;
+
+      // Orbital title
+      const titleEl = document.getElementById('title-orbital');
+      titleEl.textContent = `|ψ${state.n}${shellNames[state.l]}|² cross-section (${state.view === 'xz' ? 'xz-plane' : 'xy-plane'})`;
+
+      buildOrbitalMap();
+      drawOrbital();
+      drawRadial();
+      drawWavefunction();
+      drawLevels();
+    }
+
+    // ─────────────────────────────────────────────
+    // Events
+    // ─────────────────────────────────────────────
+    document.getElementById('slider-n').addEventListener('input', e => {
+      state.n = parseInt(e.target.value);
+      state.l = Math.min(state.l, state.n - 1);
+      state.m = Math.max(-state.l, Math.min(state.l, state.m));
+      document.getElementById('slider-l').value = state.l;
+      document.getElementById('slider-m').value = state.m;
+      refresh();
+    });
+
+    document.getElementById('slider-l').addEventListener('input', e => {
+      state.l = parseInt(e.target.value);
+      state.m = Math.max(-state.l, Math.min(state.l, state.m));
+      document.getElementById('slider-m').value = state.m;
+      refresh();
+    });
+
+    document.getElementById('slider-m').addEventListener('input', e => {
+      state.m = parseInt(e.target.value);
+      refresh();
+    });
+
+    document.querySelectorAll('#seg-view button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#seg-view button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      state.view = b.dataset.view;
+      document.getElementById('lbl-view').textContent = state.view === 'xz' ? 'xz-plane' : 'xy-plane';
+      refresh();
+    }));
+
+    // Click on energy level diagram
+    els['canvas-levels'].c.addEventListener('click', e => {
+      const r = e.target.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      const hit = levelHits.find(h => x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1);
+      if (hit) {
+        state.n = hit.n; state.l = hit.l; state.m = 0;
+        document.getElementById('slider-n').value = state.n;
+        document.getElementById('slider-l').value = state.l;
+        document.getElementById('slider-m').value = 0;
+        refresh();
+      }
+    });
+
+    window.addEventListener('resize', () => { fitAll(); refresh(); });
+
+    // ─────────────────────────────────────────────
+    // Init
+    // ─────────────────────────────────────────────
+    function init() {
+      renderMathInElement(document.body, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }]
+      });
+      fitAll();
+      refresh();
+    }
+
+    if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', init);
+    else init();
+  </script>
+
+</body>
+</html>
